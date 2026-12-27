@@ -43,7 +43,7 @@ repositories {
 }
 
 val pinned = listOf(
-    "io.netty:netty-all:4.0.56.Final",
+    "io.netty:netty-all:4.0.25.Final",
     "com.mojang:patchy:1.7.7",
     "net.sf.jopt-simple:jopt-simple:4.6",
     "net.java.jinput:jinput:$jinputVersion",
@@ -137,6 +137,7 @@ val nativesDir = layout.buildDirectory.dir("natives/$currentNativeClassifier")
 val extractNatives = tasks.register<Sync>("extractNatives") {
     group = "build"
     description = "Extrae las librerias nativas de LWJGL y JInput (.dll / .so / .dylib) para el OS actual"
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     from(nativesConfig.elements.map { files -> files.map { zipTree(it.asFile) } })
     exclude("META-INF/**")
     into(nativesDir)
@@ -148,6 +149,7 @@ val extractNatives = tasks.register<Sync>("extractNatives") {
 tasks.register<JavaExec>("runClient") {
     group = "application"
     description = "Lanza MCP (Start) con test_run como carpeta del juego"
+    dependsOn(extractNatives)
 
     val gameDirName = providers.gradleProperty("mcp.gameDir").orElse("test_run").get()
     val assetsDirProp = providers.gradleProperty("mcp.assetsDir").orElse("").get()
